@@ -7,7 +7,7 @@
 
   $base = "https://github.com/laurensanp/varmilo-rgb/releases/latest/download"
   $dir = "$env:LOCALAPPDATA\varmilo-rgb"
-  $files = "varmilo.py", "varmilo_overlay.py", "Varmilo_Minilo75_Pro.js"
+  $files = "varmilo.py", "varmilo_overlay.py", "Varmilo_Minilo75_Pro.js", "install.ps1"   # install.ps1 too: Stellwerk runs updates from the install folder
   $startupDir = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup"
   $autostart = "$startupDir\Varmilo Overlay.vbs"
   $legacyAutostart = "$startupDir\Varmilo Overlay.cmd"
@@ -90,7 +90,7 @@
   if ($isUpdate) {
     # An update keeps every earlier choice; colours, profiles and the key map live in $settings and stay.
     $useAutostart = (Test-Path $autostart) -or (Test-Path $legacyAutostart)
-    $startNow = $true
+    $startNow = $false   # an update starts nothing; it runs again with Windows or when started
     $usePlugin = $pluginDir -and (Test-Path "$pluginDir\Varmilo_Minilo75_Pro.js")
     Write-Host "Updating. Your colours, profiles and settings are kept."
   } else {

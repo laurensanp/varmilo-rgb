@@ -8,7 +8,7 @@ key and records the LED that turned white.
 Colours live in the keyboard's RAM, so the overlay must keep running. Quitting it from the tray hands
 the keyboard to SignalRGB (plugin on "Auto") or back to the onboard lighting.
 """
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 import colorsys
 import json
 import math
@@ -941,13 +941,29 @@ def wait_for_taskbar(seconds=90):
         time.sleep(1)
 
 
+# Ereignislog neben dem Skript: eine Zeile pro Start, Ende, Fehler (kein Eintrag pro Frame oder Taste).
+LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "varmilo.log")
+
+
+def write_log(event, detail=""):
+    try:
+        line = time.strftime("%Y-%m-%d %H:%M:%S ") + event + (f" - {detail}" if detail else "")
+        with open(LOG_FILE, "a", encoding="utf8") as log:
+            log.write(line + "\n")
+    except OSError:
+        pass  # Logging darf das Overlay nie stoppen
+
+
 if __name__ == "__main__":
     try:
         if not already_running(wait=15 if "--restart" in sys.argv else 0):
+            write_log("Start", "versteckt" if "--hidden" in sys.argv else "sichtbar")
             if "--hidden" in sys.argv:
                 wait_for_taskbar()
             Overlay(hidden="--hidden" in sys.argv).root.mainloop()
-    except Exception:  # pythonw has no console, so a start-up crash would otherwise leave no trace
+            write_log("Ende")
+    except Exception as error:  # pythonw has no console, so a start-up crash would otherwise leave no trace
+        write_log("Fehler", repr(error))
         os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
         with open(os.path.join(os.path.dirname(STATE_FILE), "error.log"), "a", encoding="utf8") as log:
             log.write(time.strftime("%Y-%m-%d %H:%M:%S start: ") + traceback.format_exc())
